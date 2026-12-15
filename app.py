@@ -13,6 +13,17 @@ st.title("🧩 XMLizer")
 st.caption("Convert text or documents into clean, sentence-based XML")
 
 # --------------------------------------------------
+# Sidebar Options
+# --------------------------------------------------
+
+st.sidebar.header("Processing Options")
+opt_escape = st.sidebar.checkbox("Escape XML entities", value=True)
+opt_clean = st.sidebar.checkbox("Clean illegal characters", value=True)
+opt_split = st.sidebar.checkbox("Sentence split", value=True)
+opt_wrap = st.sidebar.checkbox("XML wrap", value=True)
+opt_validate = st.sidebar.checkbox("Validate and repair", value=True)
+
+# --------------------------------------------------
 # Utilities
 # --------------------------------------------------
 
@@ -104,11 +115,24 @@ def limited_preview(xml_text, head=5, mid=5, tail=5):
 
 
 def process_single_text(text, doc_attrs=None):
-    escaped_text = escape_xml_entities(text)
-    cleaned = clean_illegal_xml_chars(escaped_text)
-    sentences = sentence_split(cleaned)
-    xml_raw = wrap_as_xml(sentences, doc_attrs=doc_attrs)
-    return validate_and_repair_xml(xml_raw), len(sentences)
+    if opt_escape:
+        text = escape_xml_entities(text)
+    if opt_clean:
+        text = clean_illegal_xml_chars(text)
+    if opt_split:
+        sentences = sentence_split(text)
+    else:
+        stripped = text.strip()
+        sentences = [stripped] if stripped else []
+
+    if opt_wrap:
+        result = wrap_as_xml(sentences, doc_attrs=doc_attrs)
+        if opt_validate:
+            result = validate_and_repair_xml(result)
+    else:
+        result = "\n".join(sentences)
+
+    return result, len(sentences)
 
 
 def sanitize_attr_token(value):
